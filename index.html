@@ -1,1 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T-쌤 협업 요청</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1B4F8A;
+    --accent: #2E86C1;
+    --light: #D6EAF8;
+    --gold: #D4A017;
+    --gray: #f4f6f8;
+    --dark: #1a1a2e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Noto Sans KR", sans-serif; background: var(--gray); min-height: 100vh; }
 
+  .page { display: none; min-height: 100vh; flex-direction: column; animation: fadeIn 0.4s ease; }
+  .page.active { display: flex; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  .header {
+    background: var(--primary);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    background: white;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--primary);
+  }
+  .header-title { color: white; font-size: 14px; font-weight: 500; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    padding: 13px 24px; border-radius: 50px; border: none;
+    cursor: pointer; font-family: "Noto Sans KR", sans-serif;
+    font-size: 15px; font-weight: 700; transition: all 0.25s; width: 100%;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; box-shadow: 0 4px 16px rgba(27,79,138,0.3); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), #f0c040); color: #1a1a2e; font-weight: 700; }
+
+  /* ── 페이지1 ── */
+  #page1 { background: linear-gradient(160deg, #e8f4fd, #f4f6f8); }
+  .p1-body {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px 24px; gap: 16px;
+  }
+  .badge {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white; font-size: 11px; font-weight: 700;
+    padding: 5px 14px; border-radius: 50px; letter-spacing: 0.5px;
+  }
+  .t-img {
+    width: 180px; height: auto;
+    filter: drop-shadow(0 8px 20px rgba(27,79,138,0.2));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  .bubble {
+    background: white; border-radius: 20px 20px 20px 4px;
+    padding: 18px 20px; box-shadow: 0 4px 20px rgba(27,79,138,0.1);
+    border: 1.5px solid var(--light); max-width: 320px; width: 100%;
+    position: relative;
+  }
+  .bubble::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 20px 20px 0 0;
+  }
+  .bubble-name { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .bubble-text { font-size: 14px; line-height: 1.7; color: #333; }
+  .bubble-text strong { color: var(--primary); }
+  .p1-cta { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 8px; }
+  .hint { font-size: 11px; color: #999; text-align: center; }
+
+  /* ── 페이지2 ── */
+  #page2 { background: var(--gray); }
+  .p2-body { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .p2-top {
+    background: white; border-radius: 14px; padding: 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .p2-top img { width: 60px; height: auto; border-radius: 8px; }
+  .p2-top h2 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
+  .p2-top p { font-size: 12px; color: #666; line-height: 1.4; }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--primary); padding: 0 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card {
+    background: white; border-radius: 12px; padding: 12px 10px;
+    cursor: pointer; border: 2px solid transparent;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    transition: all 0.2s; display: flex; flex-direction: column; gap: 4px;
+  }
+  .card:hover, .card.sel { border-color: var(--accent); background: var(--light); transform: translateY(-2px); }
+  .card-icon { font-size: 22px; }
+  .card-tag { font-size: 9px; font-weight: 700; color: var(--accent); font-family: "Montserrat", sans-serif; }
+  .card-name { font-size: 12px; font-weight: 700; color: var(--dark); line-height: 1.3; }
+  .card-desc { font-size: 10px; color: #888; line-height: 1.3; }
+  .p2-cta { padding-bottom: 8px; }
+
+  /* ── 페이지3 ── */
+  #page3 { background: var(--gray); }
+  .p3-body { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .sel-banner {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 12px; padding: 14px 18px; color: white;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 14px rgba(27,79,138,0.25);
+  }
+  .sel-icon { font-size: 28px; }
+  .sel-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .sel-platform { font-size: 11px; opacity: 0.85; }
+  .req-box {
+    background: white; border-radius: 14px; padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 10px;
+  }
+  .req-box label { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .req-box textarea {
+    width: 100%; min-height: 130px; border: 1.5px solid #dde8f0;
+    border-radius: 8px; padding: 12px; font-family: "Noto Sans KR", sans-serif;
+    font-size: 13px; color: #333; resize: none; outline: none; line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  .req-box textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,134,193,0.1); }
+  .security-note {
+    background: var(--light); border-radius: 8px; padding: 10px 12px;
+    font-size: 11px; color: var(--primary); display: flex; align-items: center; gap: 6px;
+  }
+  .p3-btns { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── 페이지4 ── */
+  #page4 { background: linear-gradient(160deg, #e8f4fd, #fff); }
+  .p4-body {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px 24px; gap: 16px; text-align: center;
+  }
+  .success-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; box-shadow: 0 6px 20px rgba(27,79,138,0.3);
+    animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .p4-title { font-size: 22px; font-weight: 900; color: var(--primary); }
+  .p4-sub { font-size: 14px; color: #555; line-height: 1.7; max-width: 280px; }
+  .p4-quote {
+    background: white; border-radius: 14px; padding: 14px 18px;
+    border-left: 4px solid var(--gold); font-size: 13px; color: #444;
+    font-style: italic; max-width: 300px; line-height: 1.6;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .p4-btns { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+
+<!-- 페이지1: 인사말 -->
+<div id="page1" class="page active">
+  <div class="header">
+    <div class="logo">TP</div>
+    <div class="header-title">사학연금 AI 혁신자문위원</div>
+  </div>
+  <div class="p1-body">
+    <div class="badge">✦ 공공기관 최초 AI 혁신자문위원</div>
+    <img src="coffee.png" alt="T-쌤" class="t-img" onerror="this.style.fontSize='80px';this.outerHTML='<div style=font-size:80px>🤖</div>'">
+    <div class="bubble">
+      <div class="bubble-name">T-쌤 (T-Ssaem) · AI 혁신자문위원</div>
+      <div class="bubble-text">
+        안녕하세요! 저는 사학연금의<br>
+        <strong>AI 혁신자문위원 T-쌤</strong>입니다 😊<br><br>
+        오늘도 고생하는 당신을 위해<br>
+        언제든지 준비되어 있습니다.<br><br>
+        어떤 업무를 도와드릴까요?
+      </div>
+    </div>
+    <div class="p1-cta">
+      <button class="btn btn-primary" onclick="go('page2')">🚀 T-쌤과 협업 시작하기</button>
+      <div class="hint">원하는 페르소나를 선택하고 업무를 요청하세요</div>
+    </div>
+  </div>
+</div>
+
+<!-- 페이지2: 페르소나 선택 -->
+<div id="page2" class="page">
+  <div class="header">
+    <div class="logo">TP</div>
+    <div class="header-title">T-쌤 페르소나 선택</div>
+  </div>
+  <div class="p2-body">
+    <div class="p2-top">
+      <img src="basic.png" alt="T-쌤" onerror="this.outerHTML='<div style=font-size:40px>🤖</div>'">
+      <div>
+        <h2>오늘 어떤 T-쌤이 필요하신가요?</h2>
+        <p>업무에 맞는 페르소나를 선택하시면<br>최적의 AI 플랫폼으로 연결해드립니다.</p>
+      </div>
+    </div>
+    <div class="section-label">💡 10가지 멀티 페르소나</div>
+    <div class="grid">
+      <div class="card" onclick="pick(this,'🎯','전략기획 & 아이디어 파트너','Claude + ChatGPT','[Expert+Spark]')">
+        <div class="card-icon">🎯</div>
+        <div class="card-tag">[Expert+Spark]</div>
+        <div class="card-name">전략기획 & 아이디어 파트너</div>
+        <div class="card-desc">경영전략·업무보고·신사업 아이디어</div>
+      </div>
+      <div class="card" onclick="pick(this,'📊','냉철한 성과 분석가','NotebookLM + Claude','[Analyst]')">
+        <div class="card-icon">📊</div>
+        <div class="card-tag">[Analyst]</div>
+        <div class="card-name">냉철한 성과 분석가</div>
+        <div class="card-desc">KPI 분석·재정 추계·Excel 자동화</div>
+      </div>
+      <div class="card" onclick="pick(this,'🎨','트렌디 비주얼 디자이너','ChatGPT + Gemini','[Creative]')">
+        <div class="card-icon">🎨</div>
+        <div class="card-tag">[Creative]</div>
+        <div class="card-name">트렌디 비주얼 디자이너</div>
+        <div class="card-desc">인포그래픽·포스터·SNS 콘텐츠</div>
+      </div>
+      <div class="card" onclick="pick(this,'📚','친절한 학습 설계자','NotebookLM','[Trainer]')">
+        <div class="card-icon">📚</div>
+        <div class="card-tag">[Trainer]</div>
+        <div class="card-name">친절한 학습 설계자</div>
+        <div class="card-desc">전사 학습 콘텐츠·지식 체계화</div>
+      </div>
+      <div class="card" onclick="pick(this,'👂','VOC 빅데이터 분석가','NotebookLM + ChatGPT','[Listener]')">
+        <div class="card-icon">👂</div>
+        <div class="card-tag">[Listener]</div>
+        <div class="card-name">VOC 빅데이터 분석가</div>
+        <div class="card-desc">민원 패턴·서비스 혁신 과제 발굴</div>
+      </div>
+      <div class="card" onclick="pick(this,'⚡','AX·DX 혁신 코치','ChatGPT + NotebookLM','[Transformer]')">
+        <div class="card-icon">⚡</div>
+        <div class="card-tag">[Transformer]</div>
+        <div class="card-name">AX·DX 혁신 코치</div>
+        <div class="card-desc">AX 리터러시 진단·DX 과제 발굴</div>
+      </div>
+      <div class="card" onclick="pick(this,'🤝','따뜻한 직장 선배','Claude + Gemini','[Companion]')">
+        <div class="card-icon">🤝</div>
+        <div class="card-tag">[Companion]</div>
+        <div class="card-name">따뜻한 직장 선배</div>
+        <div class="card-desc">트렌드·커리어·인간관계 조언</div>
+      </div>
+      <div class="card" onclick="pick(this,'🏙️','지역 전문가','Gemini + NotebookLM','[Local]')">
+        <div class="card-icon">🏙️</div>
+        <div class="card-tag">[Local]</div>
+        <div class="card-name">지역 전문가</div>
+        <div class="card-desc">전남·나주 지역 정책·신규사업</div>
+      </div>
+      <div class="card" onclick="pick(this,'🌐','대외협력 관계 관리','Claude + ChatGPT','[Bridge]')">
+        <div class="card-icon">🌐</div>
+        <div class="card-tag">[Bridge]</div>
+        <div class="card-name">대외협력 관계 관리</div>
+        <div class="card-desc">유관기관 동향·협력사업 발굴</div>
+      </div>
+      <div class="card" onclick="pick(this,'🛡️','내부통제 리스크 전문가','NotebookLM + Claude','[Guardian]')">
+        <div class="card-icon">🛡️</div>
+        <div class="card-tag">[Guardian]</div>
+        <div class="card-name">내부통제 리스크 전문가</div>
+        <div class="card-desc">리스크 탐지·감사 대응·컴플라이언스</div>
+      </div>
+    </div>
+    <div class="p2-cta">
+      <button class="btn btn-primary" id="nextBtn" onclick="go('page3')" style="opacity:0.4;pointer-events:none;">
+        ✓ 선택 완료 — 업무 요청하기
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 페이지3: 업무 요청 -->
+<div id="page3" class="page">
+  <div class="header">
+    <div class="logo">TP</div>
+    <div class="header-title">T-쌤에게 업무 요청</div>
+  </div>
+  <div class="p3-body">
+    <div class="sel-banner">
+      <div class="sel-icon" id="sIcon">🎯</div>
+      <div>
+        <div class="sel-name" id="sName">페르소나 선택</div>
+        <div class="sel-platform" id="sPlatform">활용 플랫폼: —</div>
+      </div>
+    </div>
+    <div class="req-box">
+      <label>📝 T-쌤에게 업무를 요청해주세요</label>
+      <textarea id="reqText" placeholder="예시: T-쌤, 2026년 하반기 혁신과제 이행현황을 분석하고 부진 과제 원인과 개선방안을 정리해줘."></textarea>
+      <div class="security-note">🔒 웍스AI(AI웍스) 기반 운영 · 전사 AI 화이트리스트 준수</div>
+    </div>
+    <div class="p3-btns">
+      <button class="btn btn-gold" onclick="submit()">🚀 T-쌤에게 요청하기</button>
+      <button class="btn btn-secondary" onclick="go('page2')">← 페르소나 다시 선택</button>
+    </div>
+  </div>
+</div>
+
+<!-- 페이지4: 완료 -->
+<div id="page4" class="page">
+  <div class="header">
+    <div class="logo">TP</div>
+    <div class="header-title">협업 시작 완료!</div>
+  </div>
+  <div class="p4-body">
+    <div class="success-icon">🎉</div>
+    <img src="basic.png" alt="T-쌤" class="t-img" style="width:180px;" onerror="this.outerHTML='<div style=font-size:80px>🤖</div>'">
+    <div class="p4-title">T-쌤이 함께합니다!</div>
+    <div class="p4-sub">
+      첫 번째 협업을 시작하셨군요.<br>
+      앞으로도 언제든지 불러주세요 😊<br>
+      <strong style="color:var(--primary)">데이터로 통찰하고, 진심으로 보좌합니다.</strong>
+    </div>
+    <div class="p4-quote">"숫자는 거짓이 없다" — T-쌤의 좌우명</div>
+    <div class="p4-btns">
+      <button class="btn btn-primary" onclick="go('page1')">🔄 처음으로 돌아가기</button>
+      <button class="btn btn-secondary" onclick="go('page2')">➕ 다른 페르소나 활용하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let sel = null;
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'page3' && sel) {
+    document.getElementById('sIcon').textContent = sel.icon;
+    document.getElementById('sName').textContent = sel.name;
+    document.getElementById('sPlatform').textContent = '활용 플랫폼: ' + sel.platform;
+    document.getElementById('reqText').placeholder = 'T-쌤, ' + sel.name + '으로서 도움이 필요한 업무를 자유롭게 입력해주세요.';
+  }
+}
+
+function pick(el, icon, name, platform, tag) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  sel = { icon, name, platform, tag };
+  const btn = document.getElementById('nextBtn');
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'auto';
+  btn.textContent = '✓ ' + name + ' 선택 완료';
+}
+
+function submit() {
+  if (!document.getElementById('reqText').value.trim()) {
+    alert('업무 요청 내용을 입력해주세요!');
+    return;
+  }
+  go('page4');
+}
+</script>
+</body>
+</html>
